@@ -20,6 +20,7 @@ selected_columns =[]
 intput_table=0
 columns = ", ".join(selected_columns)
 c = connection.cursor()
+conditions_dict = {1:"=" , 2 : ">" , 3 : "<" , 4 : ">=" , 5 : "<=" , 6 : "!="}
 def main () :
     while True : 
         selected_columns =[]
@@ -45,8 +46,20 @@ def main () :
             if -1 in input_columns_list :
                 selected_column = "*"
                 print(f"{Fore.GREEN} All Columns that will be printed {Style.RESET_ALL}")
-                c.execute(f"SELECT * FROM {tables_dict.get(intput_table)}")
-                print_values(c.fetchall())
+                WHERE_Input = input("WHERE CONDITION (Y/N) : ")
+                if WHERE_Input == "N" : 
+                    c.execute(f"SELECT * FROM {tables_dict.get(intput_table)}")
+                    print_values(c.fetchall())
+                if WHERE_Input == "Y" : 
+                    get_columns(intput_table)
+                    input_where_condition = int(input(f"{Fore.BLUE}Enter column number You want to put condiotion on Only 1 Column Allowed : {Style.RESET_ALL}"))
+                    get_conditions()
+                    condi_num = int(input("Enter Condtion number you want to use (1 == > 6): "))
+                    cond_param = conditions_dict.get(condi_num)
+                    num_follow_condi = int(input("Enter Number you want to place after condition ONLY WORK WORKS WITH INT")) 
+                    c.execute(f"SELECT * FROM {tables_dict.get(intput_table)} WHERE {coulumns_dict_number_name.get(input_where_condition)} {conditions_dict.get(condi_num)} {num_follow_condi}")
+                    print_values(c.fetchall())
+                    time.sleep(2)
             else :
                 counter = 1
                 print(f"{Fore.BLUE}Selected Columns : {Style.RESET_ALL}")
@@ -55,8 +68,20 @@ def main () :
                     print(f"{Fore.BLUE}--{counter} {coulumns_dict_number_name.get(number)} {Style.RESET_ALL}")
                     counter = counter+1
                 columns = ", ".join(selected_columns)
-                c.execute(f"SELECT {columns} FROM {tables_dict.get(intput_table)};")
-                print_values(c.fetchall())
+                WHERE_Input = input("WHERE CONDITION (Y/N) : ")
+                if WHERE_Input == "N" :
+                    c.execute(f"SELECT {columns} FROM {tables_dict.get(intput_table)};")
+                    print_values(c.fetchall())
+                if WHERE_Input == "Y" : 
+                    get_columns(intput_table)
+                    input_where_condition = int(input(f"{Fore.BLUE}Enter column number Only 1 Column Allowed : {Style.RESET_ALL}"))
+                    get_conditions()
+                    condi_num = int(input("Enter Condtion number you want to use (1 == > 6): "))
+                    cond_param = conditions_dict.get(condi_num)
+                    num_follow_condi = int(input("Enter Number you want to place after condition ")) 
+                    c.execute(f"SELECT * FROM {tables_dict.get(intput_table)} WHERE {coulumns_dict_number_name.get(input_where_condition)} {conditions_dict.get(condi_num)} {num_follow_condi}")
+                    print_values(c.fetchall())
+                    time.sleep(2)
         if num == 3 : get_schema()
         if num ==4 :
             print(f"{Fore.LIGHTMAGENTA_EX} Exiting... {Style.RESET_ALL}")
@@ -92,4 +117,12 @@ def get_columns(table_number):
 def print_values(c : list) :
     for tuple in c : 
         print(tuple)
+
+def get_conditions():
+    print(f"1-- Equal : = ")
+    print(f"2-- Greatrer : >")
+    print(f"3-- Less : < ")
+    print(f"4-- Gretaer or equal : >= ")
+    print(f"5-- Less or equal : <= ")
+    print(f"6-- Not Equal : !=")
 main()
